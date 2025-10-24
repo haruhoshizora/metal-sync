@@ -28,7 +28,35 @@ driver.get("https://tidal.squid.wtf/")
 
 wait = WebDriverWait(driver, 20)
 
-# --- Click "Albums" tab ---
+# --- Open Settings ---
+try:
+    settings_button = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Settings')]"))
+    )
+    settings_button.click()
+    print("Opened Settings menu.")
+    time.sleep(2)
+
+    # --- Select High Quality ---
+    high_quality_option = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//span[contains(text(), 'High Quality')]"))
+    )
+    high_quality_option.click()
+    print("Selected High Quality mode.")
+    time.sleep(1)
+
+    # --- Close Settings by clicking the same button again ---
+    settings_button = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Settings')]"))
+    )
+    settings_button.click()
+    print("Closed Settings menu.")
+    time.sleep(2)
+
+except Exception as e:
+    print(f"Could not set High Quality mode: {e}")
+
+# --- STEP 4: Click "Albums" tab ---
 try:
     albums_button = wait.until(
         EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Albums')]"))
@@ -43,7 +71,7 @@ except Exception as e:
 with open("metal.txt", "r") as file:
     albums = [line.strip() for line in file if line.strip()]
 
-# --- Loop through album names ---
+# --- Loop through albums ---
 for album in albums:
     print(f"Searching for album: {album}")
 
@@ -73,7 +101,7 @@ for album in albums:
     except Exception as e:
         print(f"Failed to download album '{album}': {e}")
 
-    time.sleep(600)  # 10m delay between each
+    time.sleep(600)  # Wait 10 minutes before next download
 
 print("All albums processed.")
 driver.quit()
